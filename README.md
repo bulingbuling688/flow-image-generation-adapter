@@ -2,7 +2,7 @@
 
 ## 在线地址
 
-正在部署，预定地址为：`https://flow-image-generation-adapter.chatapi.fun`
+已上线：`https://flow-image-generation-adapter.chatapi.fun`
 
 Coze OpenAPI：`https://flow-image-generation-adapter.chatapi.fun/coze-openapi-v3.json`
 
@@ -112,12 +112,12 @@ docker compose up -d --build
 | Git 分支 | `main` |
 | 包管理器 | `pip` |
 | 安装命令 | `pip install -r requirements.txt` |
-| 上线代码提交 | 正在部署 |
-| 文档提交 | 正在部署 |
+| 上线代码提交 | `41cc73d8e6e15d4e33d6c27e97c8f9be084e66df` |
+| 文档提交 | `main` 分支中的 `docs: update deployment information` 提交 |
 | VPS 项目目录 | `/opt/apps/flow-image-generation-adapter` |
 | 源码目录 | 不适用，使用校验后的本地归档发布 |
 | 版本目录 | `/opt/apps/flow-image-generation-adapter/releases` |
-| 当前版本 | 正在部署 |
+| 当前版本 | `/opt/apps/flow-image-generation-adapter/releases/41cc73d8e6e15d4e33d6c27e97c8f9be084e66df` |
 | 上一版本 | 不适用，首次发布 |
 | 静态入口 | 不适用 |
 | 运行方式 | Docker Compose |
@@ -126,8 +126,8 @@ docker compose up -d --build
 | 内部端口 | `127.0.0.1:18448` |
 | 在线域名 | `https://flow-image-generation-adapter.chatapi.fun` |
 | Nginx 配置 | `/etc/nginx/sites-available/flow-image-generation-adapter.conf` |
-| Cloudflare DNS | 正在部署 |
-| HTTPS | 正在部署 |
+| Cloudflare DNS | 已验证，代理 A 记录指向 VPS |
+| HTTPS | 已验证，Cloudflare 公网证书 + wildcard Origin CA |
 | 环境文件 | `/etc/flow-image-generation-adapter.env` |
 | 更新方式 | 重新运行 `github-vps-domain-publish` |
 | 回滚方式 | 首次发布暂无上一版本 |
@@ -161,7 +161,7 @@ docker compose --env-file /etc/flow-image-generation-adapter.env -p flow-image-g
 
 ## 维护记录
 
-- 2026-07-24：拆分独立 Flow2API 生图适配服务，准备首次发布。
+- 2026-07-24：独立 Flow2API 生图适配服务上线；Docker 镜像、版本归档、Nginx、Cloudflare DNS、Origin TLS、公网健康接口和 Coze OpenAPI 均验证通过。
 
 ## 开源许可与第三方说明
 

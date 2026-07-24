@@ -1,0 +1,110 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Flow Image Generation Adapter",
+    "version": "1.0.0",
+    "description": "Submit and query queued Flow2API image-generation batches."
+  },
+  "servers": [
+    {"url": "https://flow-image-generation-adapter.chatapi.fun"}
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {"type": "http", "scheme": "bearer"}
+    },
+    "schemas": {
+      "CreateBatchResponse": {
+        "type": "object",
+        "required": ["success", "batch_id", "status", "terminal", "total", "progress_percent", "retry_after_seconds"],
+        "properties": {
+          "success": {"type": "boolean"},
+          "batch_id": {"type": "string"},
+          "status": {"type": "string"},
+          "terminal": {"type": "boolean"},
+          "total": {"type": "integer"},
+          "progress_percent": {"type": "integer"},
+          "retry_after_seconds": {"type": "integer"}
+        }
+      },
+      "ImageResult": {
+        "type": "object",
+        "required": ["index", "image_url", "width", "height"],
+        "properties": {
+          "index": {"type": "integer"},
+          "image_url": {"type": "string", "format": "uri"},
+          "width": {"type": "integer"},
+          "height": {"type": "integer"}
+        }
+      },
+      "BatchResponse": {
+        "allOf": [
+          {"$ref": "#/components/schemas/CreateBatchResponse"},
+          {
+            "type": "object",
+            "properties": {
+              "completed": {"type": "integer"},
+              "image_urls": {"type": "array", "items": {"type": "string", "format": "uri"}},
+              "images": {"type": "array", "items": {"$ref": "#/components/schemas/ImageResult"}},
+              "gallery_markdown": {"type": "string"},
+              "failed_items": {"type": "array", "items": {"type": "object"}}
+            }
+          }
+        ]
+      }
+    }
+  },
+  "security": [{"bearerAuth": []}],
+  "paths": {
+    "/v1/coze/image-batches": {
+      "post": {
+        "operationId": "create_image_batch",
+        "summary": "创建图片批次",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["prompt"],
+                "properties": {
+                  "prompt": {"type": "string", "minLength": 1, "description": "完整生图提示词"},
+                  "count": {"type": "integer", "minimum": 1, "maximum": 20, "default": 20, "description": "生成图片数量"},
+                  "reference_image_urls": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "default": [],
+                    "description": "公共 HTTPS 参考图片，最多3张",
+                    "items": {"type": "string", "format": "uri"}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "批次已进入队列",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/CreateBatchResponse"}}}
+          }
+        }
+      }
+    },
+    "/v1/coze/image-batches/{batch_id}": {
+      "get": {
+        "operationId": "get_image_batch",
+        "summary": "查询图片批次",
+        "parameters": [
+          {"name": "batch_id", "in": "path", "required": true, "schema": {"type": "string"}},
+          {"name": "wait_seconds", "in": "query", "required": false, "schema": {"type": "integer", "minimum": 0, "maximum": 50, "default": 45}}
+        ],
+        "responses": {
+          "200": {
+            "description": "批次状态或最终结果",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/BatchResponse"}}}
+          }
+        }
+      }
+    }
+  }
+}

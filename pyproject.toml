@@ -1,0 +1,22 @@
+[project]
+name = "flow-image-generation-adapter"
+version = "1.0.0"
+description = "Queued Coze adapter for Flow2API image generation"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "curl-cffi==0.15.0",
+    "fastapi==0.136.0",
+    "pillow==12.2.0",
+    "uvicorn==0.44.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx==0.28.1",
+    "pytest==9.0.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,33 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${ADAPTER_IMAGE:-flow-image-generation-adapter:local}
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${ADAPTER_BIND_HOST:-127.0.0.1}:${ADAPTER_PORT:-18448}:8000"
+    volumes:
+      - ${ADAPTER_DATA_DIR:-./data}:/app/data
+    environment:
+      DATA_DIR: /app/data
+      ADAPTER_API_KEY: ${ADAPTER_API_KEY:?ADAPTER_API_KEY is required}
+      FLOW2API_BASE_URL: ${FLOW2API_BASE_URL:-https://flow-api-service.chatapi.fun}
+      FLOW2API_API_KEY: ${FLOW2API_API_KEY:?FLOW2API_API_KEY is required}
+      FLOW2API_PUBLIC_HOST: ${FLOW2API_PUBLIC_HOST:-flow-api-service.chatapi.fun}
+      FLOW2API_MAX_CONCURRENCY: ${FLOW2API_MAX_CONCURRENCY:-2}
+      FLOW2API_IMAGE_TIMEOUT_SECONDS: ${FLOW2API_IMAGE_TIMEOUT_SECONDS:-240}
+      COZE_IMAGE_BATCH_WORKERS: ${COZE_IMAGE_BATCH_WORKERS:-2}
+      COZE_IMAGE_BATCH_SIZE: ${COZE_IMAGE_BATCH_SIZE:-20}
+      COZE_IMAGE_ITEM_MAX_ATTEMPTS: ${COZE_IMAGE_ITEM_MAX_ATTEMPTS:-3}
+      COZE_IMAGE_QUEUE_MAX_ITEMS: ${COZE_IMAGE_QUEUE_MAX_ITEMS:-200}
+      COZE_IMAGE_LONG_POLL_MAX_SECONDS: ${COZE_IMAGE_LONG_POLL_MAX_SECONDS:-50}
+      COZE_IMAGE_RETRY_DELAY_CAP_SECONDS: ${COZE_IMAGE_RETRY_DELAY_CAP_SECONDS:-120}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read(1)"]
+      interval: 15s
+      timeout: 8s
+      retries: 8
+      start_period: 15s
+    stop_grace_period: 30s
